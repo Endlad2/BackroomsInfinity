@@ -70,3 +70,22 @@ export function targetObject(objects,pos,yaw,pitch,maxDist=3.0){
   }
   return picked;
 }
+
+/** Face an open aisle on arrival without changing map connectivity or spawn coordinates. */
+export function spawnHeading(point, collision, preferred=0) {
+  let best=preferred,score=-1;
+  for(let i=0;i<8;i++){
+    const angle=preferred+i*Math.PI/4;
+    let sight=0;
+    for(let d=.4;d<=12;d+=.3){
+      const x=point.x-Math.sin(angle)*d,z=point.z-Math.cos(angle)*d;
+      const walls=collision(x,z,.21);
+      const hasFloor=walls.some(b=>b.object.kind==='floor'&&b.y2<=point.y+.7&&b.y2>=point.y-1.6);
+      if(!hasFloor||walls.some(b=>b.y1<point.y+1.5&&b.y2>point.y+.5))break;
+      sight=d;
+    }
+    const adjusted=sight-(i===0?0:.65);
+    if(adjusted>score){score=adjusted;best=angle;}
+  }
+  return best;
+}

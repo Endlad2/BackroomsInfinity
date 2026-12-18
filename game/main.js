@@ -2,7 +2,7 @@ import {Stage} from './render/scene.js';
 import {controls,defaults} from './input/input.js';
 import {catalog,loadLevel} from './levels/index.js';
 import * as C from './core/index.js';
-import {buildCollision,stepMotion,targetObject} from './core/physics.js';
+import {buildCollision,stepMotion,targetObject,spawnHeading} from './core/physics.js';
 import {SaveStore} from './save/index.js';
 import {createInterface} from './ui/interface.js';
 import {PeerLobby,WorldClient} from './network/index.js';
@@ -67,12 +67,14 @@ const ui=createInterface({
   onRespawn(id){void revive(id).catch(display);},
 });
 ui.setSettings?.(options);
-ui.home();
+let needsStorageIntro=false;
+try { needsStorageIntro=!localStorage.getItem('bi:storage-intro'); } catch {}
+if(needsStorageIntro)ui.storage(ui.home,true);else ui.home();
 store.restoreFolder().then(folder=>{
-  if(folder)return;
-  try{
-    if(!localStorage.getItem('bi:storage-intro')&&(isNative()||typeof globalThis.showDirectoryPicker==='function')&&ui.overlay==='home')ui.storage(ui.home,true);
-  }catch{}
+  if(folder&&needsStorageIntro&&ui.overlay==='storage'){
+    try{localStorage.setItem('bi:storage-intro','seen');}catch{}
+    ui.home();
+  }
 }).catch(()=>{});
 document.getElementById('ui').addEventListener('bi:overlay',event=>{
   if(event.detail!=='hud')input.release();
@@ -211,6 +213,7 @@ async function enter(id,locationOverride=null){
     session.actor={x:origin.x,y:origin.y,z:origin.z,vy:0,grounded:false,crouch:false};
     session.jump=false;session.yaw=Number(level.spawn.yaw)||0;session.pitch=0;session.placed=null;
     session.lastFocus=0;rebuildCollision();
+    session.yaw=spawnHeading(origin,session.collision,session.yaw);
     session.play=true;document.body.classList.add('in-game');
     document.documentElement.dataset.level=String(id);
     ui.hud(session.state,hud());

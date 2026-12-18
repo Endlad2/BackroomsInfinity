@@ -32,7 +32,7 @@ def main():
             intro = button("Продолжить в браузере")
             if intro.is_visible():
                 intro.click()
-            page.get_by_text("Играть", exact=True).click()
+            page.locator(".bi-menu-link").first.click()
             button("Одиночная игра").click()
 
         open_saves()
@@ -79,7 +79,7 @@ def main():
         intro = mobile.get_by_role("button", name="Продолжить в браузере", exact=True)
         if intro.is_visible():
             intro.click()
-        mobile.get_by_text("Играть", exact=True).click()
+        mobile.locator(".bi-menu-link").first.click()
         mobile.get_by_role("button", name="Одиночная игра", exact=True).click()
         mobile.get_by_role("button", name="Новое сохранение", exact=True).click()
         mobile.get_by_placeholder("Имя сохранения").fill("Мобильная запись")

@@ -36,6 +36,11 @@ jobs:
           grep -F 'Backrooms Infinity' /tmp/bi-index
           curl -fsS http://127.0.0.1:4173/BackroomsInfinity/levels/level-00.zip -o /tmp/bi.zip
           cmp /tmp/bi.zip dist/levels/level-00.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BackroomsInfinity-web
+          path: dist/
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

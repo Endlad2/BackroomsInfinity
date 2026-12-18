@@ -4,6 +4,48 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js';
 
 const block = new T.BoxGeometry(1,1,1);
 const dim = (v, fallback) => Number.isFinite(v) && v > 0 ? Math.min(v,300) : fallback;
+// Small interactive props are built from reusable meshes instead of debug cubes.
+const cylinder=new T.CylinderGeometry(.28,.28,1,16), packet=new T.BoxGeometry(.78,.32,.6);
+const bottleShape=new T.LatheGeometry([
+  [0,-.5],[.21,-.5],[.28,-.43],[.29,-.29],[.29,.19],
+  [.26,.29],[.18,.36],[.12,.4],[.12,.48],[0,.48],
+].map(([x,y])=>new T.Vector2(x,y)),18);
+const pickupMats={
+  water:new T.MeshStandardMaterial({color:0x74ac9c,roughness:.31,metalness:.12}),
+  cap:new T.MeshStandardMaterial({color:0xd9d8bd,roughness:.63}),
+  label:new T.MeshStandardMaterial({color:0xd9c38b,roughness:.87}),
+  medicine:new T.MeshStandardMaterial({color:0xe9e0ca,roughness:.81}),
+  ink:new T.MeshStandardMaterial({color:0x9a5640,roughness:.75}),
+  metal:new T.MeshStandardMaterial({color:0x7f7271,roughness:.58,metalness:.56}),
+  wood:new T.MeshStandardMaterial({color:0x7e5131,roughness:.84}),
+};
+function pickupProp(item){
+  const g=new T.Group();
+  const part=(geometry,material,x,y,z,sx,sy,sz,turn=0)=>{
+    const mesh=new T.Mesh(geometry,pickupMats[material]);
+    mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.z=turn;
+    g.add(mesh);
+  };
+  if(item==='water'){
+    part(bottleShape,'water',0,0,0,1,1,1);
+    part(cylinder,'cap',0,.46,0,.49,.11,.49);
+    part(cylinder,'label',0,-.08,0,1.055,.27,1.055);
+    part(block,'ink',0,-.04,.297,.22,.025,.014);
+    part(block,'ink',0,-.094,.297,.15,.022,.014);
+  }else if(item==='bandage'){
+    part(packet,'medicine',0,-.26,0,1,1,1);
+    part(block,'ink',0,-.091,0,.12,.02,.38);
+    part(block,'ink',0,-.09,0,.36,.025,.12);
+  }else if(item==='planks'){
+    part(block,'wood',0,-.37,.11,.96,.16,.28,.10);
+    part(block,'wood',0,-.20,-.13,.91,.16,.28,-.13);
+  }else{
+    part(cylinder,'metal',-.11,-.20,0,.5,.75,.5,.66);
+    part(block,'metal',.12,-.22,0,.37,.11,.68,-.5);
+    part(block,'ink',.10,-.10,.14,.53,.10,.10,.3);
+  }
+  return g;
+}
 const colors = {floor:0x70694f,wall:0x989067,ceiling:0x81796a,prop:0x776a51,loot:0xdec581,exit:0x3f997c,enemy:0x412d26,resource:0x776c52,light:0xffe6ae};
 const image = (blob) => new Promise((ok,fail)=>{
   const el = new Image(); const url = URL.createObjectURL(blob);
@@ -154,6 +196,9 @@ export class Stage {
       if(source.clips?.length&&(o.kind==='enemy'||o.kind==='player')){
         mesh.mixer=new T.AnimationMixer(instance);mesh.mixer.clipAction(source.clips[0]).play();
       }
+    }else if(o.kind==='loot'){
+      mesh=pickupProp(o.item);
+      mesh.scale.set(x,y,z);
     }else{
       mesh=new T.Mesh(block,this.material(o));mesh.scale.set(x,y,z);
     }
