@@ -1,0 +1,146 @@
+[
+  {
+    "id": "decrepit_wallpaper",
+    "alias": "ph_wallpaper",
+    "title": "Decrepit Wallpaper",
+    "version": 1,
+    "author": "Rob Tuytel",
+    "url": "https://polyhaven.com/a/decrepit_wallpaper",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "changes": "Downsampled and JPEG re-encoded; original source verified against Poly Haven MD5 and byte count.",
+    "api": "https://api.polyhaven.com/files/decrepit_wallpaper",
+    "sources": {
+      "Diffuse": {
+        "size": 814172,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg",
+        "md5": "25db62cc09d0350756e60c0127853bbb"
+      },
+      "nor_gl": {
+        "size": 691701,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_nor_gl_1k.jpg",
+        "md5": "1f8002bef047744e4d27e2f998e6caa2"
+      },
+      "Rough": {
+        "size": 402582,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_rough_1k.jpg",
+        "md5": "9d0adc4ca540ee91f91925f8ec059722"
+      }
+    },
+    "files": [
+      "textures/ph_wallpaper-low.jpg",
+      "textures/ph_wallpaper-medium.jpg",
+      "textures/ph_wallpaper-high.jpg",
+      "textures/ph_wallpaper-normal.jpg",
+      "textures/ph_wallpaper-rough.jpg"
+    ]
+  },
+  {
+    "id": "painted_concrete_02",
+    "alias": "ph_concrete",
+    "title": "Painted Concrete 02",
+    "version": 1,
+    "author": "Rob Tuytel",
+    "url": "https://polyhaven.com/a/painted_concrete_02",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "changes": "Downsampled and JPEG re-encoded; original source verified against Poly Haven MD5 and byte count.",
+    "api": "https://api.polyhaven.com/files/painted_concrete_02",
+    "sources": {
+      "Diffuse": {
+        "size": 464745,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_concrete_02/painted_concrete_02_diff_1k.jpg",
+        "md5": "f43a3fad6f643e46622e903cb559112c"
+      },
+      "nor_gl": {
+        "size": 714481,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_concrete_02/painted_concrete_02_nor_gl_1k.jpg",
+        "md5": "b61fd0a8f275ec60ad3a6004a48a4b5a"
+      },
+      "Rough": {
+        "size": 621110,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_concrete_02/painted_concrete_02_rough_1k.jpg",
+        "md5": "247420674c3beb41903c54ad3c2d25d9"
+      }
+    },
+    "files": [
+      "textures/ph_concrete-low.jpg",
+      "textures/ph_concrete-medium.jpg",
+      "textures/ph_concrete-high.jpg",
+      "textures/ph_concrete-normal.jpg",
+      "textures/ph_concrete-rough.jpg"
+    ]
+  },
+  {
+    "id": "herringbone_parquet",
+    "alias": "ph_parquet",
+    "title": "Herringbone Parquet",
+    "version": 1,
+    "author": "Jenelle van Heerden (processing), Sergej Majboroda (photography)",
+    "url": "https://polyhaven.com/a/herringbone_parquet",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "changes": "Downsampled and JPEG re-encoded; original source verified against Poly Haven MD5 and byte count.",
+    "api": "https://api.polyhaven.com/files/herringbone_parquet",
+    "sources": {
+      "Diffuse": {
+        "size": 829046,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/herringbone_parquet/herringbone_parquet_diff_1k.jpg",
+        "md5": "dae9d3dd6d8a2c2e387da22fd8228265"
+      },
+      "nor_gl": {
+        "size": 373438,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/herringbone_parquet/herringbone_parquet_nor_gl_1k.jpg",
+        "md5": "c0a64eb61ea44add715c6fe29b958adf"
+      },
+      "Rough": {
+        "size": 515202,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/herringbone_parquet/herringbone_parquet_rough_1k.jpg",
+        "md5": "180a5e058fb9529fdd07245f8a0a7702"
+      }
+    },
+    "files": [
+      "textures/ph_parquet-low.jpg",
+      "textures/ph_parquet-medium.jpg",
+      "textures/ph_parquet-high.jpg",
+      "textures/ph_parquet-normal.jpg",
+      "textures/ph_parquet-rough.jpg"
+    ]
+  },
+  {
+    "id": "blue_floor_tiles_01",
+    "alias": "ph_tile",
+    "title": "Blue Floor Tiles 01",
+    "version": 1,
+    "author": "Rob Tuytel",
+    "url": "https://polyhaven.com/a/blue_floor_tiles_01",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "changes": "Downsampled and JPEG re-encoded; original source verified against Poly Haven MD5 and byte count.",
+    "api": "https://api.polyhaven.com/files/blue_floor_tiles_01",
+    "sources": {
+      "Diffuse": {
+        "size": 583318,
+        "md5": "f73a9f0064c1844b20a28981b6ca9e6c",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_floor_tiles_01/blue_floor_tiles_01_diff_1k.jpg"
+      },
+      "nor_gl": {
+        "size": 707926,
+        "md5": "da86185a95e6e097c631ab50ca48c32e",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_floor_tiles_01/blue_floor_tiles_01_nor_gl_1k.jpg"
+      },
+      "Rough": {
+        "size": 220483,
+        "md5": "328e555a2e2221d1e822269d385cec1c",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_floor_tiles_01/blue_floor_tiles_01_rough_1k.jpg"
+      }
+    },
+    "files": [
+      "textures/ph_tile-low.jpg",
+      "textures/ph_tile-medium.jpg",
+      "textures/ph_tile-high.jpg",
+      "textures/ph_tile-normal.jpg",
+      "textures/ph_tile-rough.jpg"
+    ]
+  }
+]

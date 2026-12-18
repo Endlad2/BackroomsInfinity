@@ -1,0 +1,250 @@
+[
+  {
+    "id": 0,
+    "title": "Учебный уровень",
+    "description": "Гул люминесцентных ламп, потёки на жёлтых обоях и проходы, которые никуда не ведут.",
+    "theme": "lobby",
+    "sky": "#474033",
+    "source": "https://backroomswiki.ru/level-0"
+  },
+  {
+    "id": 1,
+    "title": "Обитаемая зона",
+    "description": "Сырой склад: островки припасов между стеллажами и арматурой, туман стелется по полу.",
+    "theme": "warehouse",
+    "sky": "#29343a",
+    "source": "https://backroomswiki.ru/level-1"
+  },
+  {
+    "id": 2,
+    "title": "Водопровод мечты",
+    "description": "Тесные тоннели техобслуживания; отмеченные горячие участки лучше обходить.",
+    "theme": "pipes",
+    "sky": "#2f2521",
+    "source": "https://backroomswiki.ru/level-2"
+  },
+  {
+    "id": 3,
+    "title": "Электрическая станция",
+    "description": "Кирпичные коридоры, отсеки реле, металлические шкафы и аварийные огни.",
+    "theme": "switchgear",
+    "sky": "#422928",
+    "source": "https://backroomswiki.ru/level-3"
+  },
+  {
+    "id": 4,
+    "title": "Заброшенные офисы",
+    "description": "Пустые кабинеты и белый свет, проникающий из окон без вида.",
+    "theme": "offices",
+    "sky": "#a2aab1",
+    "source": "https://backroomswiki.ru/level-4"
+  },
+  {
+    "id": 5,
+    "title": "Ужасающий отель",
+    "description": "Бархатные ковровые дорожки ведут от парадного холла к пустым гостиничным номерам.",
+    "theme": "hotel",
+    "sky": "#504038",
+    "source": "https://backroomswiki.ru/level-5"
+  },
+  {
+    "id": 6,
+    "title": "Тёмная сторона",
+    "description": "Тёмная цепь металлических комнат. Видны лишь близкие поверхности и слабые метки на пути.",
+    "theme": "dark",
+    "sky": "#101013",
+    "source": "https://backroomswiki.ru/level-6"
+  },
+  {
+    "id": 7,
+    "title": "Талассофобия",
+    "description": "Из обжитой комнаты путь идёт по узким настилам над чёрной водой.",
+    "theme": "ocean",
+    "sky": "#1b3646",
+    "source": "https://backroomswiki.ru/level-7"
+  },
+  {
+    "id": 8,
+    "title": "Система пещер",
+    "description": "Сырые каверны с каменными рёбрами и боковыми проходами. Шаги слышны издалека.",
+    "theme": "cave",
+    "sky": "#2e2632",
+    "source": "https://backroomswiki.ru/level-8"
+  },
+  {
+    "id": 9,
+    "title": "Пригород",
+    "description": "Ночные улицы с освещёнными крыльцами. За фасадами тихих домов есть где укрыться.",
+    "theme": "suburb",
+    "sky": "#13192e",
+    "source": "https://backroomswiki.ru/level-9"
+  },
+  {
+    "id": 10,
+    "title": "Пшеничное поле",
+    "description": "Полосы пшеницы, щебёночные дорожки и редкие рощи под тяжёлыми облаками.",
+    "theme": "field",
+    "sky": "#9b9995",
+    "source": "https://backroomswiki.ru/level-10"
+  },
+  {
+    "id": 11,
+    "title": "Бесконечный город",
+    "description": "Пустой дневной город: витрины, кварталы и улицы между глухими башнями.",
+    "theme": "city",
+    "sky": "#8798a1",
+    "source": "https://backroomswiki.ru/level-11"
+  },
+  {
+    "id": 12,
+    "title": "Матрица",
+    "description": "Сплошной белый свет стирает глубину. Швы в одинаковых стенах помогают не потеряться.",
+    "theme": "matrix",
+    "sky": "#e1e3e3",
+    "source": "https://backroomswiki.ru/level-12"
+  },
+  {
+    "id": 13,
+    "title": "Бесконечные апартаменты",
+    "description": "Лестничные пролёты и длинные площадки, на которые выходят десятки дверей.",
+    "theme": "apartments",
+    "sky": "#514e5b",
+    "source": "https://backroomswiki.ru/level-13"
+  },
+  {
+    "id": 14,
+    "title": "Рай",
+    "description": "Багряный лес у бирюзовых каскадов. Манящие огни уводят с безопасной тропы.",
+    "theme": "paradise",
+    "sky": "#503448",
+    "source": "https://backroomswiki.ru/level-14"
+  },
+  {
+    "id": 15,
+    "title": "Залы будущего",
+    "description": "Чередование световых полос и отключённых секций в машинном комплексе.",
+    "theme": "future",
+    "sky": "#19333f",
+    "source": "https://backroomswiki.ru/level-15"
+  },
+  {
+    "id": 16,
+    "title": "Изменённая топография",
+    "description": "Туман рассеивается над тропическим лесом только у бирюзовых заводей; ориентир — каменные вехи.",
+    "theme": "jungle",
+    "sky": "#556b5e",
+    "source": "https://backroomswiki.ru/level-16"
+  },
+  {
+    "id": 17,
+    "title": "Грузовое судно",
+    "description": "Переборки авианосца, каютные отсеки и длинные грузовые палубы.",
+    "theme": "carrier",
+    "sky": "#293b45",
+    "source": "https://backroomswiki.ru/level-17"
+  },
+  {
+    "id": 18,
+    "title": "Воспоминания",
+    "description": "Похожие на детские комнаты островки тепла среди тихих нереальных интерьеров.",
+    "theme": "memory",
+    "sky": "#947487",
+    "source": "https://backroomswiki.ru/level-18"
+  },
+  {
+    "id": 19,
+    "title": "Чердак",
+    "description": "Узкие проходы между опорами старой кровли и коробками; держитесь настилов.",
+    "theme": "attic",
+    "sky": "#493232",
+    "source": "https://backroomswiki.ru/level-19"
+  },
+  {
+    "id": 20,
+    "title": "Подсобка",
+    "description": "Промежутки между нагромождениями торгового склада открывают короткие обходы.",
+    "theme": "stock",
+    "sky": "#53544d",
+    "source": "https://backroomswiki.ru/level-20"
+  },
+  {
+    "id": 21,
+    "title": "Пронумерованные двери",
+    "description": "Четыре прямых рукава вокруг центральной площадки, дверные проёмы помечены номерами.",
+    "theme": "numbered",
+    "sky": "#4d4647",
+    "source": "https://backroomswiki.ru/level-21"
+  },
+  {
+    "id": 22,
+    "title": "Руины, что оставили позади",
+    "description": "Брошенная автостоянка: разбитые колонны, следы баррикад и стояночная разметка.",
+    "theme": "parking",
+    "sky": "#465255",
+    "source": "https://backroomswiki.ru/level-22"
+  },
+  {
+    "id": 23,
+    "title": "Окаменелый сад",
+    "description": "Под плотным пологом лес превращается в лабиринт неподвижных корневых сводов.",
+    "theme": "petrified",
+    "sky": "#32394b",
+    "source": "https://backroomswiki.ru/level-23"
+  },
+  {
+    "id": 24,
+    "title": "Луна",
+    "description": "Пластиковый реголит, круговые кратеры и холодный свет модели солнечной системы.",
+    "theme": "moon",
+    "sky": "#121328",
+    "source": "https://backroomswiki.ru/level-24"
+  },
+  {
+    "id": 25,
+    "title": "Четвертачный центр",
+    "description": "Пыльная аркада: островки разноцветных экранов и заброшенные зоны отдыха.",
+    "theme": "arcade",
+    "sky": "#26203d",
+    "source": "https://backroomswiki.ru/level-25"
+  },
+  {
+    "id": 26,
+    "title": "Потустороннее",
+    "description": "Однотипные жилые комнаты постепенно теряют привычные пропорции.",
+    "theme": "folded",
+    "sky": "#6a6262",
+    "source": "https://backroomswiki.ru/level-26"
+  },
+  {
+    "id": 27,
+    "title": "Бункер-Спрингс",
+    "description": "Тёплый источник в бетонном бункере. Тихое место для отдыха и запасов.",
+    "theme": "springs",
+    "sky": "#3f6564",
+    "source": "https://backroomswiki.ru/level-27"
+  },
+  {
+    "id": 28,
+    "title": "Хранилище камня грозы",
+    "description": "Пустошь и полуразрушенная каменная крепость; открытые поля прорезает грозовой свет.",
+    "theme": "fortress",
+    "sky": "#4b5364",
+    "source": "https://backroomswiki.ru/level-28"
+  },
+  {
+    "id": 29,
+    "title": "Гипериан",
+    "description": "Островное поселение над океаном. Неровные скальные границы огибают обитаемую долину.",
+    "theme": "island",
+    "sky": "#7d9eae",
+    "source": "https://backroomswiki.ru/level-29"
+  },
+  {
+    "id": 30,
+    "title": "Сдвинутый за пределы реальности",
+    "description": "Яркий горизонт и острова, соединённые редкими безопасными мостиками. Обманчиво светлые долины.",
+    "theme": "fracture",
+    "sky": "#7ca6bf",
+    "source": "https://backroomswiki.ru/level-30"
+  }
+]

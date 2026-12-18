@@ -1,0 +1,68 @@
+name: CI and GitHub Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: python3 tools/levels/validate.py
+      - run: python3 tools/levels/test_validation.py
+      - run: python3 tools/asset-credits.py --check
+      - run: node tools/contributors.mjs
+      - run: npm run build
+      - name: Smoke-test production subpath
+        run: |
+          mkdir -p .preview/BackroomsInfinity
+          cp -a dist/. .preview/BackroomsInfinity/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory .preview &
+          port=$!
+          trap 'kill "$port"' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/BackroomsInfinity/ > /tmp/bi-index && break; sleep 1; done
+          grep -F 'Backrooms Infinity' /tmp/bi-index
+          curl -fsS http://127.0.0.1:4173/BackroomsInfinity/levels/level-00.zip -o /tmp/bi.zip
+          cmp /tmp/bi.zip dist/levels/level-00.zip
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: backrooms-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Publish web game
+        id: deploy
+        uses: actions/deploy-pages@v4
+  world-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f server/world/Dockerfile -t backrooms-world:ci .

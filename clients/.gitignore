@@ -1,0 +1,5 @@
+src-tauri/gen/
+src-tauri/target/
+lan/target/
+node_modules/
+native-artifacts/

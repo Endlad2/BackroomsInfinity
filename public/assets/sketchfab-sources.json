@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "sf-office-chair-a",
+    "title": "Office Chair",
+    "author": "Tytan (@tylerhalterman)",
+    "url": "https://sketchfab.com/3d-models/office-chair-87a8de3461bf44848f3629fa8a8dcd68",
+    "download": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-041/87a8de3461bf44848f3629fa8a8dcd68.glb",
+    "downloadSha256": "72776bbe232ed51eb95c0bb22deb153b0d5653982edb2b46a7c18d4665540b32",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "AI2 Objaverse glTF conversion; Backrooms Infinity downsampled and re-encoded embedded textures to 256 px and repacked the GLB. Mesh, materials, UVs and authored nodes retained.",
+    "dataset": "https://huggingface.co/datasets/allenai/objaverse",
+    "files": [
+      "models/sf-office-chair-a.glb"
+    ]
+  },
+  {
+    "slug": "sf-office-chair-b",
+    "title": "Office Chair",
+    "author": "Tomaso (@Tomasoo)",
+    "url": "https://sketchfab.com/3d-models/office-chair-69208f9465c346308a2bf423c7e5b8f6",
+    "download": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-071/69208f9465c346308a2bf423c7e5b8f6.glb",
+    "downloadSha256": "4ce6d139ce3c91f3cd7595391790f3be6370551626e3e6d08a3ce2e608163aab",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "AI2 Objaverse glTF conversion; Backrooms Infinity downsampled and re-encoded embedded textures to 256 px and repacked the GLB. Mesh, materials, UVs and authored nodes retained.",
+    "dataset": "https://huggingface.co/datasets/allenai/objaverse",
+    "files": [
+      "models/sf-office-chair-b.glb"
+    ]
+  },
+  {
+    "slug": "sf-filing-cabinet",
+    "title": "filing cabinet closed",
+    "author": "Harry Bond (@hb0nd)",
+    "url": "https://sketchfab.com/3d-models/filing-cabinet-closed-2a542407ee1e4c9d94d466777082c89a",
+    "download": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-025/2a542407ee1e4c9d94d466777082c89a.glb",
+    "downloadSha256": "f79cfa2c9311f2f13bdd34d915ba7cffb496391c860c6f12e1cf0bca45076c93",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "AI2 Objaverse glTF conversion; Backrooms Infinity downsampled and re-encoded embedded textures to 256 px and repacked the GLB. Mesh, materials, UVs and authored nodes retained.",
+    "dataset": "https://huggingface.co/datasets/allenai/objaverse",
+    "files": [
+      "models/sf-filing-cabinet.glb"
+    ]
+  }
+]

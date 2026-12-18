@@ -1,0 +1,143 @@
+name: Native clients
+on:
+  pull_request:
+    paths: ['clients/**', 'game/**', 'content/**', 'public/**', 'tools/**', 'package*.json', '*.html', 'vite.config.*', '.github/workflows/native.yml']
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Desktop / ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: ubuntu-24.04, label: linux-amd64, bundles: deb }
+          - { system: windows-latest, label: windows-amd64, bundles: nsis }
+          - { system: macos-15, label: macos-arm64, bundles: dmg }
+    runs-on: ${{ matrix.system }}
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/clients/src-tauri/target
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: System build prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf
+      - name: Check real QUIC handshake and ordered game frames
+        id: quic-check
+        run: cargo test --locked --manifest-path clients/lan/Cargo.toml
+      - name: Verify native JavaScript bridge
+        run: node --test clients/native.test.js
+      - name: Build the shared client
+        run: |
+          npm ci
+          npm run build -- --base ./
+      - name: End-to-end native lobby over two QUIC processes
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --locked --manifest-path clients/lan/Cargo.toml --example stdio
+          BI_LAN_TEST_BIN="$CARGO_TARGET_DIR/debug/examples/stdio" node --test clients/native-lobby.test.js
+      - name: Native smoke tests
+        working-directory: clients/src-tauri
+        run: cargo test --locked
+      - name: Package native app
+        working-directory: clients
+        run: npm run tauri -- build --ci --bundles ${{ matrix.bundles }}
+      - name: Collect native files and hashes
+        run: python clients/package-artifacts.py desktop ${{ matrix.label }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BackroomsInfinity-${{ matrix.label }}
+          path: native-artifacts/
+          if-no-files-found: error
+
+  android:
+    name: Android / installable debug APK
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/clients/src-tauri/target
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK and pinned NDK
+        run: |
+          sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - name: Build the shared client
+        run: |
+          npm ci
+          npm run build -- --base ./
+      - name: Generate shell and build debug APK
+        working-directory: clients
+        run: |
+          npm run tauri -- android init --ci
+          npm run tauri -- android build --ci --debug --apk --target aarch64 x86_64
+      - name: Collect Android files and hashes
+        run: python clients/package-artifacts.py android android-debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BackroomsInfinity-android-debug
+          path: native-artifacts/
+          if-no-files-found: error
+
+  ios-simulator:
+    name: iOS / simulator-only application
+    runs-on: macos-15
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/clients/src-tauri/target
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - name: Build the shared client
+        run: |
+          npm ci
+          npm run build -- --base ./
+      - name: Build unsigned application for the simulator
+        working-directory: clients
+        env:
+          CODE_SIGNING_ALLOWED: 'NO'
+          CODE_SIGNING_REQUIRED: 'NO'
+        run: |
+          npm run tauri -- ios init --ci
+          npm run tauri -- ios build --ci --debug --target aarch64-sim --no-sign
+      - name: Archive simulator app and hashes
+        run: python clients/package-artifacts.py ios ios-simulator
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BackroomsInfinity-ios-simulator
+          path: native-artifacts/
+          if-no-files-found: error
