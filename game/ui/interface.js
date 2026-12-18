@@ -114,9 +114,15 @@ export function createInterface(opts = {}) {
   }
   function panel(title, tag, back, wide=false) {
     modal = h('article', wide ? 'bi-panel bi-wide':'bi-panel');
-    if (back) modal.append(btn('‹ Назад',back,'bi-back'));
-    if (tag) modal.append(h('p','bi-kicker',tag));
-    modal.append(h('h2','bi-heading',title));
+    modal.setAttribute('aria-labelledby','bi-screen-heading');
+    const head=h('header','bi-panel-head');
+    const strip=h('div','bi-panel-strip');
+    if(back)strip.append(btn('‹ Назад',back,'bi-back'));
+    else strip.append(h('span','bi-panel-origin','ПОЛЕВОЙ АРХИВ'));
+    if(tag)strip.append(h('p','bi-kicker',tag));
+    const label=h('h2','bi-heading',title);label.id='bi-screen-heading';
+    head.append(strip,label);
+    modal.append(head);
     layer.append(modal);
     return modal;
   }
@@ -166,29 +172,92 @@ export function createInterface(opts = {}) {
     activeNetwork?.close?.();
     activeNetwork=null;networkMode=null;clanState=null;clanInvite=null;
   }
+  // The paths are local game renders, never downloaded wiki photography.
+  const menuStills=Object.freeze({
+    0:'assets/stills/level-00.jpg',
+    1:'assets/stills/level-01.jpg',
+    7:'assets/stills/level-07.jpg',
+  });
+  let activeReel=0;
+  const reel=[
+    {id:0,texture:'archive_wallpaper',tone:'#9e8859',caption:'Люминесцентный гул'},
+    {id:1,texture:'damp_concrete',tone:'#638083',caption:'Складские пролёты'},
+    {id:7,texture:'pool_ceramic',tone:'#42627c',caption:'Вода за дверью'},
+  ];
   function home() {
     state=null;
     show('home');
     const page=h('main','bi-home');
+    const mast=h('header','bi-home-mast');
+    mast.append(brand('ПОЛЕВОЙ АРХИВ'),h('span','bi-home-signal','СИГНАЛ ПРИНЯТ'));
     const cover=h('div','bi-cover');
-    cover.append(brand());
     const hero=h('div','bi-hero');
-    hero.append(h('p','bi-kicker','▰  ПОЛЕВАЯ КАССЕТА 001'));
+    hero.append(h('p','bi-kicker','НАЙДЕННАЯ КАССЕТА  /  BI–001'));
     const title=h('h1','bi-title');
     title.append(h('span','','BACKROOMS'),h('span','bi-title-second','INFINITY'));
-    hero.append(title,h('p','bi-subtitle','Живи там, где выхода не было.'));
+    hero.append(title,h('p','bi-subtitle','Исследуй Закулисье. Выживи там, где выхода не было.'));
     cover.append(hero);
     const menu=h('nav','bi-home-nav');
     menu.setAttribute('aria-label','Главное меню');
     const links=[['Играть',play,'01'],['Настройки',()=>settingsView(home),'02'],['Авторы',credits,'03'],['Выйти из игры',quit,'04']];
     for (const [name,doIt,n] of links) {
-      const link=btn('',doIt,'bi-menu-link');
-      link.append(h('small','',n),h('strong','',name),h('span','','↗'));
+      const link=btn('',doIt,'bi-menu-link'+(n==='01'?' bi-menu-primary':''));
+      link.append(h('small','',n),h('strong','',name),h('span','',n==='01'?'→':'›'));
       menu.append(link);
     }
+    cover.append(menu);
+    const preview=h('figure','bi-reel');
+    const frame=h('div','bi-reel-screen');
+    const diorama=h('div','bi-diorama');
+    diorama.setAttribute('aria-hidden','true');
+    for(const plane of ['back','roof','left','right','ground','lamp'])diorama.append(h('i','bi-plane bi-plane-'+plane));
+    const still=h('img','bi-reel-image');
+    still.hidden=true;still.alt='';still.decoding='async';
+    const frameMeta=h('div','bi-reel-meta');
+    frameMeta.append(h('span','bi-record','REC'),h('span','bi-reel-frame','КАДР 01'));
+    const scope=h('span','bi-reel-target','+');scope.setAttribute('aria-hidden','true');
+    const frameBottom=h('div','bi-reel-bottom');
+    const code=h('span','bi-reel-code','');
+    frameBottom.append(code,h('span','bi-reel-date','АНАЛОГОВАЯ КОПИЯ'));
+    frame.append(diorama,still,frameMeta,scope,frameBottom);
+    const caption=h('figcaption','bi-reel-caption');
+    const legend=h('div','bi-reel-legend');legend.setAttribute('aria-live','polite');
+    const captionTitle=h('strong','');
+    const captionNote=h('span','bi-muted');
+    legend.append(captionTitle,captionNote);
+    const tabs=h('div','bi-reel-tabs');
+    tabs.setAttribute('aria-label','Архивные кадры');
+    const steps=reel.map((entry,i)=>{
+      const step=btn(levelNumber(entry.id),()=>selectReel(i),'bi-reel-step');
+      step.setAttribute('aria-label','Уровень '+levelNumber(entry.id)+' — архивный кадр');
+      tabs.append(step);
+      return step;
+    });
+    function selectReel(i) {
+      const entry=reel[i];
+      activeReel=i;
+      const data=catalog.find(l=>l.id===entry.id);
+      frame.style.setProperty('--reel-texture',`url(${publicFile('assets/textures/'+entry.texture+'-medium.jpg')})`);
+      frame.style.setProperty('--reel-tone',entry.tone);
+      frame.dataset.reel=String(i);
+      code.textContent='УРОВЕНЬ '+levelNumber(entry.id);
+      captionTitle.textContent=levelName(data)||entry.caption;
+      captionNote.textContent=entry.caption;
+      frameMeta.lastChild.textContent='КАДР '+levelNumber(i+1);
+      const src=menuStills[String(entry.id)];
+      still.hidden=true;
+      still.onload=()=>{still.hidden=false;};
+      still.onerror=()=>{still.hidden=true;};
+      if(src)still.src=publicFile(src).href;
+      else still.removeAttribute('src');
+      steps.forEach((element,index)=>element.setAttribute('aria-pressed',String(i===index)));
+    }
+    caption.append(legend,tabs);
+    preview.append(frame,caption);
+    selectReel(activeReel);
     const footer=h('footer','bi-home-footer');
-    footer.append(h('span','','◉  REC'),h('span','','ПОЛЕВОЙ ТЕРМИНАЛ // РЕВ. 01'),h('span','',`РЕНДЕР: ${backend}`));
-    page.append(cover,menu,footer);
+    footer.append(h('span','bi-home-title','BACKROOMS INFINITY'),h('span','',`АРХИВ УРОВНЕЙ  ·  ${String(catalog.length).padStart(2,'0')}`),h('span','',`РЕНДЕР: ${backend==='—'?'АВТО':backend}`));
+    page.append(mast,cover,preview,footer);
     layer.append(page);
   }
   function quit() {
@@ -301,7 +370,7 @@ export function createInterface(opts = {}) {
     settingsBack=back;
     show('settings');
     const p=panel('Настройки','КАЛИБРОВКА ТЕРМИНАЛА',back,true);
-    const grid=h('div','bi-columns');
+    const grid=h('div','bi-columns bi-settings-layout');
     const visuals=section('Изображение');
     const quality=select([['low','Низкие'],['medium','Средние'],['high','Высокие'],['ultra','Максимальные'],['custom','Пользовательские']],settings.preset||settings.quality);
     const qualityName=v=>({low:'низкое',medium:'среднее',high:'высокое',ultra:'максимальное'}[v]||v);
@@ -313,7 +382,7 @@ export function createInterface(opts = {}) {
     };
     const rendering=select([['auto','Автоматически'],['webgl','Только WebGL']],settings.backend);
     rendering.onchange=()=>changeSettings({backend:rendering.value});
-    visuals.append(field('Графический модуль',rendering),field('Пресет',quality),h('p','bi-muted',`Графический модуль: ${backend}. Текстуры: ${qualityName(settings.quality)}.`));
+    visuals.append(field('Графический модуль',rendering),field('Пресет',quality),h('p','bi-muted',`Рендер: ${backend==='—'?'выбирается при запуске':backend}. Текстуры: ${qualityName(settings.quality)}.`));
     if(settings.preset==='custom'){
       const tex=select([['low','Низкие'],['medium','Средние'],['high','Высокие'],['ultra','Максимальные']],settings.quality);
       tex.onchange=()=>changeSettings({quality:tex.value,preset:'custom'});
@@ -349,7 +418,8 @@ export function createInterface(opts = {}) {
       try{await store.clearAssetCache();current.textContent='Кэш ресурсов: 0 МБ';notify('Кэш очищен, сохранения остались.');}catch(e){notify(e.message||'Ошибка очистки');}
       }));
     }
-    grid.append(visuals,sound,controls,data);p.append(grid);
+    const left=h('div','bi-settings-stack'),right=h('div','bi-settings-stack');
+    left.append(visuals,sound);right.append(controls,data);grid.append(left,right);p.append(grid);
   }
   function toggle(label,key) {
     const input=h('input','bi-toggle');input.type='checkbox';input.checked=Boolean(settings[key]);
@@ -359,8 +429,10 @@ export function createInterface(opts = {}) {
   function range(label,key,min,max,step,custom=false) {
     const wrap=h('div','bi-range'),el=h('input','');
     el.type='range';el.min=min;el.max=max;el.step=step;el.value=settings[key];
-    const out=h('output','',sizes(settings[key]));wrap.append(el,out);
-    el.oninput=()=>{out.textContent=sizes(el.value);changeSettings({[key]:Number(el.value),...(custom?{preset:'custom'}:{})});};
+    el.setAttribute('aria-label',label);
+    const asText=value=>max===1?`${Math.round(Number(value)*100)} %`:sizes(value);
+    const out=h('output','',asText(settings[key]));wrap.append(el,out);
+    el.oninput=()=>{out.textContent=asText(el.value);changeSettings({[key]:Number(el.value),...(custom?{preset:'custom'}:{})});};
     return field(label,wrap);
   }
   async function credits() {
@@ -719,10 +791,15 @@ export function createInterface(opts = {}) {
     const view = h('div','bi-hud');
     const top=h('div','bi-hud-top');
     const title=h('div','bi-location');
+    const titleCode=h('span','bi-location-code');
+    const titleText=h('strong','bi-location-title');
+    title.append(titleCode,titleText);
     const topRight=h('div','bi-hud-actions');
     const topStatus=h('span','bi-badge','');
     top.append(title,topRight);
-    topRight.append(topStatus,btn('II',()=>pause(state),'bi-icon'));
+    const pauseButton=btn('',()=>pause(state),'bi-icon');
+    pauseButton.append(h('span','bi-pause-icon'));
+    topRight.append(topStatus,pauseButton);
     topRight.lastChild.setAttribute('aria-label','Пауза');
     const cross=h('div','bi-cross');cross.setAttribute('aria-hidden','true');
     const prompt=h('div','bi-world-prompt');
@@ -732,10 +809,13 @@ export function createInterface(opts = {}) {
     for(const [key,label] of [['health','Здоровье'],['stamina','Выносливость'],['water','Вода']]) {
       const block=h('div','bi-meter');
       const title=h('span','',label);
+      const value=h('strong','bi-meter-value');
+      const labels=h('div','bi-meter-labels');
+      labels.append(title,value);
       const fill=h('i');const track=h('div','bi-meter-track');track.append(fill);
       title.setAttribute('id','bi-meter-'+key);
       track.setAttribute('role','progressbar');track.setAttribute('aria-labelledby',title.id);
-      block.append(title,track);indicators.append(block); meters[key]={track,fill};
+      block.append(labels,track);indicators.append(block); meters[key]={track,fill,value};
     }
     const hotbar=h('div','bi-hud-hotbar');
     bottom.append(indicators,hotbar);
@@ -789,26 +869,28 @@ export function createInterface(opts = {}) {
       view.prepend(surface);
     }
     layer.append(view);
-    hudView={title,prompt,meters,hotbar,topStatus};
+    hudView={titleText,titleCode,prompt,meters,hotbar,topStatus};
     paint();
   }
   function paint() {
     if(!hudView||!state)return;
     const current=catalog.find(x=>x.id===state.level);
-    const title=`УР. ${levelNumber(state.level)} · ${ctx.levelTitle||levelName(current)||'ЗАКУЛИСЬЕ'}`;
+    const title=ctx.levelTitle||levelName(current)||'Закулисье';
     const interact=prettyKey(settings.bindings.interact);
     const raw=ctx.prompt??'';
     const prompt=ctx.placement
       ? typeof ctx.placement==='string'?ctx.placement:[ctx.placement.reason || raw.replace(/^\[[^\]]+\] /,''), `[${prettyKey(settings.bindings.rotate)}] поворот · [Esc] отмена`].filter(Boolean).join(' · ')
       : raw && !/^\[/.test(raw)?`[${interact}] ${raw}`:raw;
     const set=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
-    set(hudView.title,title);
+    set(hudView.titleCode,'УР. '+levelNumber(state.level));
+    set(hudView.titleText,title);
     set(hudView.prompt,prompt);
     hudView.prompt.hidden=!prompt;
     set(hudView.topStatus,ctx.online?'СВЯЗЬ АКТИВНА':ctx.outpost?'АВАНПОСТ НА УРОВНЕ':'◉ REC');
-    for(const [key,{track,fill}] of Object.entries(hudView.meters)){
+    for(const [key,{track,fill,value}] of Object.entries(hudView.meters)){
       const val=Math.max(0,Math.min(100,Number(state[key])||0));
-      fill.style.width=val+'%';track.setAttribute('aria-valuenow',String(Math.round(val)));
+      const score=String(Math.round(val));
+      fill.style.width=val+'%';track.setAttribute('aria-valuenow',score);set(value,score);
     }
     const key=JSON.stringify([state.hotbar,state.selected]);
     if(hudView.lastHotbar!==key) {

@@ -159,6 +159,39 @@
       "changes": "Original deterministic source; generator is checked into tools/."
     },
     {
+      "file": "stills/level-00.jpg",
+      "sha256": "023115c7a0560a3881f32574c331f8d4d6ca80866346c0b0141d1e5528bb4188",
+      "bytes": 58138,
+      "name": "Game still: level-00",
+      "author": "Backrooms Infinity contributors",
+      "source": "https://github.com/Endlad2/BackroomsInfinity",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Endlad2/BackroomsInfinity/blob/main/LICENSE",
+      "changes": "Original in-game render, not a Wiki photograph. Third-party asset attribution is listed separately."
+    },
+    {
+      "file": "stills/level-01.jpg",
+      "sha256": "344396f00864e6b258519cece551865cd4678bea807a9bcc277a7a65d594962f",
+      "bytes": 42042,
+      "name": "Game still: level-01",
+      "author": "Backrooms Infinity contributors",
+      "source": "https://github.com/Endlad2/BackroomsInfinity",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Endlad2/BackroomsInfinity/blob/main/LICENSE",
+      "changes": "Original in-game render, not a Wiki photograph. Third-party asset attribution is listed separately."
+    },
+    {
+      "file": "stills/level-07.jpg",
+      "sha256": "c65702978c123a9f5e1a81cfd4780fab466057428c007b6a3ced92df67a6083f",
+      "bytes": 43360,
+      "name": "Game still: level-07",
+      "author": "Backrooms Infinity contributors",
+      "source": "https://github.com/Endlad2/BackroomsInfinity",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Endlad2/BackroomsInfinity/blob/main/LICENSE",
+      "changes": "Original in-game render, not a Wiki photograph. Third-party asset attribution is listed separately."
+    },
+    {
       "file": "textures/archive_wallpaper-high.jpg",
       "sha256": "e52c3f3d55810124b10d3547074721ba95ea43aa2d6506cb0c509f1a7a8936d4",
       "bytes": 98428,

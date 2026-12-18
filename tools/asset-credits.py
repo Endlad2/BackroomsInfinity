@@ -28,6 +28,11 @@ def make():
                 source='https://github.com/Endlad2/BackroomsInfinity',license='MIT',
                 licenseUrl='https://github.com/Endlad2/BackroomsInfinity/blob/main/LICENSE',
                 changes='Original deterministic source; generator is checked into tools/.')
+    for still in sorted(OUT.glob('stills/level-*.jpg')):
+        add([str(still.relative_to(OUT))], name=f'Game still: {still.stem}', author='Backrooms Infinity contributors',
+            source='https://github.com/Endlad2/BackroomsInfinity', license='MIT',
+            licenseUrl='https://github.com/Endlad2/BackroomsInfinity/blob/main/LICENSE',
+            changes='Original in-game render, not a Wiki photograph. Third-party asset attribution is listed separately.')
     add(['fonts/archive-mono.ttf'],name='DejaVu Sans Mono',author='Bitstream, Inc. and the DejaVu project',
         source='https://dejavu-fonts.github.io/', license='Bitstream Vera Font License; DejaVu changes public domain',
         licenseUrl='https://dejavu-fonts.github.io/License.html',changes='Original unmodified font file; renamed only on disk.')

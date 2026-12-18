@@ -21,6 +21,12 @@ CONTENT = ROOT / "content" / "levels"
 DIST = ROOT / "public" / "levels"
 sys.path.insert(0, str(CONTENT))
 from briefs import BRIEFS, PLANS  # noqa: E402
+from visual_00_10 import LOOKS as LOOKS_00_10, decorate as decorate_00_10  # noqa: E402
+from visual_11_20 import LOOKS as LOOKS_11_20, decorate as decorate_11_20  # noqa: E402
+from visual_21_30 import LOOKS as LOOKS_21_30, decorate as decorate_21_30  # noqa: E402
+VISUAL_LOOKS = {**LOOKS_00_10, **LOOKS_11_20, **LOOKS_21_30}
+VISUAL_KEYS = {"sky", "fog", "fogNear", "fogFar", "ambient", "ambientColor", "lightColor",
+               "horizon", "zenith", "sunColor", "sunIntensity", "flashlight", "exposure"}
 
 SIZE = 32
 AUTHOR = {
@@ -355,7 +361,18 @@ def geometry(brief):
         obj("exit",str(k),x,1.04,z+.85,.95,2.08,.24,"75b8bd",target=t,label=label,interactive=True)
         for h,dx in enumerate((-.56,.56)):
             trim(f"exit{k}_{h}",x+dx,.96,z+.86,.095,1.92,.17,"b1dbd6")
-    return dict(objects=objects, spawn=dict(x=0,y=.02,z=0), cells=cells, graph=graph)
+    spawn=dict(x=0,y=.02,z=0)
+    decorate = decorate_00_10 if id <= 10 else decorate_11_20 if id <= 20 else decorate_21_30
+    visual = decorate(id, objects, spawn, cells) or {}
+    if "spawn" in visual: spawn.update(visual["spawn"])
+    visual_env={**{k:v for k,v in visual.items() if k in VISUAL_KEYS},
+                **{k:v for k,v in visual.get("environment", {}).items() if k in VISUAL_KEYS}}
+    if plan in OPEN:
+        visual_env.setdefault("horizon", "#"+shade(sky,25))
+        visual_env.setdefault("zenith", "#"+shade(sky,-12))
+        visual_env.setdefault("sunIntensity", .18 if plan in {"moon","suburb"} else .95)
+        visual_env.setdefault("flashlight", plan in {"moon","suburb"})
+    return dict(objects=objects, spawn=spawn, cells=cells, graph=graph, visual=visual_env)
 
 
 def asset_body(path):
@@ -427,11 +444,17 @@ def xml_level(brief,cfg,world,assets):
     attrs = dict(id=str(id),version="1",schemaVersion="1",chunkSize=str(SIZE))
     root=ET.Element("level",attrs)
     ET.SubElement(root,"assets").text=j(assets)
-    env=ET.SubElement(root,"environment",{
+    environment={
         "sky":"#"+sky,"fog":"#"+sky,"fogNear":n(max(4,dist*.25)),"fogFar":n(dist),
         "ambient":n(.12 if plan=="dark" else .64 if plan in OPEN else .54 if plan in {"offices","matrix"} else .39),
         "lightColor":"#"+cfg[-1],"audio":"%ambient%",
-    })
+    }
+    for k,v in world["visual"].items():
+        if isinstance(v,bool): v="true" if v else "false"
+        elif isinstance(v,(int,float)): v=n(v)
+        elif k in {"sky","fog","ambientColor","lightColor","horizon","zenith","sunColor"} and not v.startswith("#"): v="#"+v
+        environment[k]=v
+    ET.SubElement(root,"environment",environment)
     ET.SubElement(ET.SubElement(root,"spawns"),"spawn",dict(id="start",**{k:n(v) for k,v in world["spawn"].items()}))
     chunks=ET.SubElement(root,"chunks")
     physical=defaultdict(list)
@@ -485,8 +508,8 @@ def main():
         assets, files, credits, remote_credits=asset_data(brief,world,all_credits)
         files["level.xml"]=xml_level(brief,PLANS[plan],world,assets)
         total+=pack(id,assets,files,credits,remote_credits)
-        catalog.append(dict(id=id,title=title,description=desc,theme=plan,sky="#"+sky,source=f"https://backroomswiki.ru/level-{id}"))
-        index.append(dict(id=id,spawn=world["spawn"],objects=[
+        catalog.append(dict(id=id,title=title,description=desc,theme=plan,sky="#"+sky,source=f"https://www.backroomswiki.ru/level-{id}", visual=VISUAL_LOOKS.get(id, "")))
+        index.append(dict(id=id,spawn={k:world["spawn"][k] for k in ("x","y","z")},objects=[
             {k:v for k,v in o.items() if k in {"id","kind","x","y","z","w","h","d","solid","item","target","resource","surface","severity"}}
             for o in world["objects"] if o.get("solid") or o["kind"] in {"floor","enemy","hazard","loot","resource","exit","base"}
         ]))

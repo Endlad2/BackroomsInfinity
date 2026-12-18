@@ -46,6 +46,39 @@ function pickupProp(item){
   }
   return g;
 }
+const forms = {box:block, cylinder:new T.CylinderGeometry(.5,.5,1,18),
+  cone:new T.ConeGeometry(.5,1,16),sphere:new T.SphereGeometry(.5,14,9),
+  plane:new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),torus:new T.TorusGeometry(.38,.12,8,24)};
+function waveMap() {
+  const size=96,canvas=document.createElement('canvas');
+  canvas.width=canvas.height=size;
+  const g=canvas.getContext('2d'),img=g.createImageData(size,size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const u=x/size*Math.PI*2,v=y/size*Math.PI*2;
+    const dx=Math.cos(u*2+v*3)*.52+Math.sin(u*4-v)*.18;
+    const dy=Math.cos(u*2+v*3)*.36+Math.sin(v*3+u)*.30;
+    img.data.set([128+67*dx,128+67*dy,240,255],(y*size+x)*4);
+  }
+  g.putImageData(img,0,0);
+  const texture=new T.CanvasTexture(canvas);
+  texture.wrapS=texture.wrapT=T.RepeatWrapping;
+  texture.repeat.set(10,10);
+  return texture;
+}
+function makeSky(horizon,zenith){
+  const sphere=new T.SphereGeometry(1,28,12);
+  const v=sphere.attributes.position, rgb=[];
+  const h=new T.Color(horizon),z=new T.Color(zenith),weight=new T.Color();
+  for(let i=0;i<v.count;i++){
+    const t=Math.max(0, v.getY(i));
+    weight.copy(h).lerp(z,Math.pow(t,.63));rgb.push(weight.r,weight.g,weight.b);
+  }
+  sphere.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  const mesh=new T.Mesh(sphere,new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true,
+    depthWrite:false,fog:false,toneMapped:false}));
+  mesh.renderOrder=-1000;mesh.frustumCulled=false;
+  return mesh;
+}
 const colors = {floor:0x70694f,wall:0x989067,ceiling:0x81796a,prop:0x776a51,loot:0xdec581,exit:0x3f997c,enemy:0x412d26,resource:0x776c52,light:0xffe6ae};
 const image = (blob) => new Promise((ok,fail)=>{
   const el = new Image(); const url = URL.createObjectURL(blob);
@@ -102,6 +135,8 @@ export class Stage {
     this.group=new T.Group();
     this.scene.add(this.group);
     this.low={wall:grain('wall'),floor:grain('floor'),ceiling:grain('ceiling')};
+    this.waterNormal=waveMap();
+    this.repeatMaps=new Map();this.skyMesh=null;
     this.maps=new Map();this.models=new Map();this.materials=new Map();this.chunks=new Map();this.dynamic=new Map();this.playerMeshes=new Map();this.loaded=null;
     this.groundTex=grain('floor');
     this.extents=new T.Vector3();
@@ -136,12 +171,23 @@ export class Stage {
     this.loaded=level;
     this.clearWorld();
     this.scene.background=new T.Color(level.sky??level.fog??0x28251c);
+    this.renderer.toneMapping=T.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure=Math.min(2.5,Math.max(.15,level.exposure??1));
+    if(level.horizon&&level.zenith){
+      this.skyMesh=makeSky(level.horizon,level.zenith);
+      this.group.add(this.skyMesh);
+    }
     const fogEnd=Number(level.fogFar)||85;
     this.scene.fog=new T.Fog(level.fog??level.sky??0x28251c,Number(level.fogNear)||17,fogEnd);
     this.camera.far=Math.max(85,fogEnd+40);this.camera.updateProjectionMatrix();
     this.hemi=new T.HemisphereLight(level.ambientColor??0xffefd0,0x353326,Number(level.ambient??1.25) || 0.24);
     this.group.add(this.hemi);
-    this.group.add(new T.AmbientLight(0xf0f0d7,.38));
+    this.group.add(new T.AmbientLight(level.ambientColor??0xf0f0d7,level.zenith?.24:.30));
+    if(level.sunIntensity>0){
+      const sun=new T.DirectionalLight(level.sunColor,Math.min(4,level.sunIntensity));
+      sun.position.set(-18,37,-12);this.group.add(sun);
+    }
+    this.light.color.set(level.zenith?0xeaf0ff:0xffe6c6);
     const keySets={texture:new Set(),model:new Set()};
     for(const c of level.chunks) for(const o of c.objects) for(const k of Object.keys(keySets)) if(o[k])keySets[k].add(o[k]);
     if(typeof level.assetBlob==='function') await Promise.all([
@@ -168,7 +214,11 @@ export class Stage {
     this.focusChunks(level.spawn,[]);
   }
   clearWorld(){
+    if(this.skyMesh){this.skyMesh.geometry.dispose();this.skyMesh.material.dispose();this.skyMesh=null;}
+    for(const c of this.chunks.values())c.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
     this.group.clear();this.chunks.clear();this.dynamic.clear();this.playerMeshes.clear();
+    for(const tex of this.repeatMaps.values())tex.dispose();
+    this.repeatMaps.clear();
     for(const tex of this.maps.values())tex.dispose();
     for(const m of this.materials.values())m.dispose();
     for(const asset of this.models.values()) asset.scene.traverse(o=>{
@@ -178,11 +228,29 @@ export class Stage {
   }
   material(o){
     const c=o.color??colors[o.kind]??0x8d8170;
-    const key=`${o.kind}|${c}|${o.texture??''}`;
+    const style=o.surfaceStyle;
+    const opacity=o.opacity??1;
+    const rx=o.repeatX??1, ry=o.repeatY??1;
+    const key=`${o.kind}|${c}|${o.texture??''}|${style??''}|${opacity}|${rx}|${ry}`;
     if(this.materials.has(key))return this.materials.get(key);
-    const map=this.maps.get(o.texture)??this.low[o.kind];
-    const m=new T.MeshStandardMaterial({color:c,...(map?{map}:{}),roughness:.83,metalness:o.kind==='resource'?.22:0,
-      ...(o.kind==='light'?{emissive:0xffdba6,emissiveIntensity:2.2}:o.kind==='exit'?{emissive:0x1b6843,emissiveIntensity:.7}:{})});
+    let map=style==='water'||style==='glass'?null:this.maps.get(o.texture)??this.low[o.kind];
+    if(map&&(rx!==1||ry!==1)){
+      const opt=`${map.uuid}|${rx}|${ry}`;
+      if(!this.repeatMaps.has(opt)){
+        const tex=map.clone(); tex.repeat.set(rx,ry);tex.needsUpdate=true;this.repeatMaps.set(opt,tex);
+      }
+      map=this.repeatMaps.get(opt);
+    }
+    let spec={color:c,...(map?{map}:{}),roughness:.85,metalness:o.kind==='resource'?.22:0,
+      ...(o.kind==='light'?{emissive:c,emissiveIntensity:2.3}:o.kind==='exit'?{emissive:0x155053,emissiveIntensity:.7}:{})};
+    if(style==='water') Object.assign(spec,{normalMap:this.waterNormal,normalScale:new T.Vector2(.34,.34),roughness:.23,metalness:.18});
+    if(style==='metal')Object.assign(spec,{roughness:.37,metalness:.54});
+    if(style==='glass')Object.assign(spec,{roughness:.18,metalness:.20});
+    if(style==='stone'||style==='sand')Object.assign(spec,{roughness:.97,metalness:0});
+    if(style==='neon'||style==='star')Object.assign(spec,{emissive:c,emissiveIntensity:style==='star'?1.1:1.75});
+    if(opacity<1||style==='glass')Object.assign(spec,{opacity:opacity<1?opacity:.47,transparent:true,depthWrite:false,side:T.DoubleSide});
+    if(o.form==='plane')spec.side=T.DoubleSide;
+    const m=new T.MeshStandardMaterial(spec);
     this.materials.set(key,m);return m;
   }
   shape(o){
@@ -200,9 +268,11 @@ export class Stage {
       mesh=pickupProp(o.item);
       mesh.scale.set(x,y,z);
     }else{
-      mesh=new T.Mesh(block,this.material(o));mesh.scale.set(x,y,z);
+      mesh=new T.Mesh(forms[o.form]??block,this.material(o));mesh.scale.set(x,y,z);
     }
-    mesh.position.set(o.x,o.y,o.z);mesh.rotation.y=(Number(o.rotationY??o.yaw)||0)*(o.rotationY!=null?Math.PI/180:1);
+    mesh.position.set(o.x,o.y,o.z);
+    const deg=Math.PI/180;
+    mesh.rotation.set((o.rotationX??0)*deg,(Number(o.rotationY??o.yaw)||0)*(o.rotationY!=null?deg:1),(o.rotationZ??0)*deg,'YXZ');
     mesh.userData.objectId=o.id;
     mesh.traverse(child=>{
       if(!child.isMesh)return;
@@ -226,15 +296,36 @@ export class Stage {
         for(const [id,m] of existing.loot)m.visible=!gone.has(id);
         continue;
       }
-      const group=new T.Group(), loot=new Map();
+      const group=new T.Group(), loot=new Map(), batches=new Map();
       for(const o of c.objects){
         if(o.kind==='enemy'||o.kind==='spawn'||o.kind==='base')continue;
-        if(o.kind==='light'){
+        const material=this.material(o);
+        if(o.kind==='loot'||o.model||material.transparent){
           const m=this.shape(o);group.add(m);
+          if(o.kind==='loot'){loot.set(String(o.id),m);m.visible=!gone.has(String(o.id));}
           continue;
         }
-        const m=this.shape(o);group.add(m);
-        if(o.kind==='loot'){loot.set(String(o.id),m);m.visible=!gone.has(String(o.id))}
+        const geom=forms[o.form]??block;
+        const castShadow=!['floor','ceiling','light','wall'].includes(o.kind);
+        const key=`${geom.uuid}:${material.uuid}:${castShadow}`;
+        if(!batches.has(key))batches.set(key,{geom,material,castShadow,rows:[]});
+        batches.get(key).rows.push(o);
+      }
+      for(const {geom,material,castShadow,rows} of batches.values()){
+        if(rows.length===1){group.add(this.shape(rows[0]));continue;}
+        const mesh=new T.InstancedMesh(geom,material,rows.length);
+        const deg=Math.PI/180;
+        for(let i=0;i<rows.length;i++){
+          const o=rows[i],d=this.dummy;
+          d.position.set(o.x,o.y,o.z);
+          d.rotation.set((o.rotationX??0)*deg,(o.rotationY??0)*deg,(o.rotationZ??0)*deg,'YXZ');
+          d.scale.set(dim(o.w,1),dim(o.h,1),dim(o.d,1));
+          d.updateMatrix();
+          mesh.setMatrixAt(i,d.matrix);
+        }
+        mesh.instanceMatrix.needsUpdate=true;
+        mesh.castShadow=castShadow;mesh.receiveShadow=rows[0].kind!=='light';
+        mesh.computeBoundingSphere();group.add(mesh);
       }
       this.chunks.set(c.id,{group,loot});this.group.add(group);
     }
@@ -246,7 +337,7 @@ export class Stage {
     }
     for(let i=0;i<4;i++){const light=this.fillLights[i],p=nearest[i];
       if(light.parent!==this.group)this.group.add(light);
-      if(p){light.position.set(p.x,p.y-.1,p.z);light.color.set(p.color??0xffd8a1);light.intensity=p.intensity??8;}
+      if(p){light.position.set(p.x,p.y-.1,p.z);light.color.set(p.color??0xffd8a1);light.intensity=(p.intensity??1)*3.3;}
       else light.intensity=0;
     }
   }
@@ -264,6 +355,12 @@ export class Stage {
   }
   frame(eye,yaw,pitch,{flashlight=true,bob=0}={}){
     this.camera.position.set(eye.x,eye.y+bob,eye.z);
+    if(this.skyMesh){
+      this.skyMesh.position.copy(this.camera.position);
+      this.skyMesh.scale.setScalar(this.camera.far*.89);
+    }
+    const t=performance.now()/1000;
+    this.waterNormal.offset.set((t*.012)%1,(t*.008)%1);
     this.camera.rotation.set(pitch,yaw,bob*.025,'YXZ');
     this.light.intensity=flashlight?17:0;
     this.renderer.render(this.scene,this.camera);

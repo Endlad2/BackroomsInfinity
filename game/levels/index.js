@@ -162,6 +162,9 @@ export async function decodeLevel(bytes,id,quality='low',assetCache) {
   const spawnNode=elements(one(level,'spawns'),'spawn').find(e=>attr(e,'id')==='start');
   demand(spawnNode,'Нет стартовой точки');
   const spawn={x:number(spawnNode,'x'),y:number(spawnNode,'y'),z:number(spawnNode,'z')};
+  if(attr(spawnNode,'yaw')!==null)spawn.yaw=number(spawnNode,'yaw');
+  const forms=new Set(['box','cylinder','cone','sphere','plane','torus']);
+  const surfaceStyles=new Set(['water','grass','glass','neon','metal','stone','sand','star']);
   const seen=new Set();
   function identifier(node) {
     const x=attr(node,'id'); demand(ID.test(x??'') && !seen.has(x),`Неверный или повторяющийся ID: ${x}`); seen.add(x); return x;
@@ -184,11 +187,16 @@ export async function decodeLevel(bytes,id,quality='low',assetCache) {
       const rawSolid=attr(obj,'solid');
       const severity=number(obj,'severity',0);
       demand(rawSolid===null || rawSolid==='true' || rawSolid==='false','Некорректный признак столкновения');
-      return {id,kind,x:cx+x,y:cy+y,z:cz+z,w,h,d,target,color:color(obj,'color','#ffffff'),
+      const form=attr(obj,'form')??'box';
+      const surfaceStyle=attr(obj,'surfaceStyle');
+      const opacity=number(obj,'opacity',1), repeatX=number(obj,'repeatX',1), repeatY=number(obj,'repeatY',1);
+      demand(forms.has(form)&&(!surfaceStyle||surfaceStyles.has(surfaceStyle)),'Неизвестный материал или форма');
+      demand(opacity>=0&&opacity<=1&&repeatX>0&&repeatX<=64&&repeatY>0&&repeatY<=64,'Некорректные параметры материала');
+      return {id,kind,x:cx+x,y:cy+y,z:cz+z,w,h,d,target,form,surfaceStyle,opacity,repeatX,repeatY,color:color(obj,'color','#ffffff'),
         solid:rawSolid===null ? undefined : rawSolid==='true',
         model:ref(obj,'model',assets),texture:ref(obj,'texture',assets),sound:ref(obj,'sound',assets),
         surface:attr(obj,'surface')??undefined,item:attr(obj,'item')??undefined,resource:attr(obj,'resource')??undefined,
-        label:attr(obj,'label')??undefined,rotationY:number(obj,'rotationY',0),intensity:number(obj,'intensity',1),
+        label:attr(obj,'label')??undefined,rotationX:number(obj,'rotationX',0),rotationY:number(obj,'rotationY',0),rotationZ:number(obj,'rotationZ',0),intensity:number(obj,'intensity',1),
         severity,damage:kind==='hazard'?severity:undefined,behavior:attr(obj,'behavior')??undefined,
         interactive:attr(obj,'interactive')==='true'};
     });
@@ -205,6 +213,11 @@ export async function decodeLevel(bytes,id,quality='low',assetCache) {
   return {id,title:entry.title,description:entry.description,source:entry.source,chunkSize,
     sky:color(env,'sky','#303030'),fog:color(env,'fog','#303030'),fogNear:number(env,'fogNear'),fogFar:number(env,'fogFar'),
     ambient:number(env,'ambient'),ambientAsset:ref(env,'audio',assets),lightColor:color(env,'lightColor','#ffffff'),
+    ambientColor:color(env,'ambientColor','#fff0d6'), exposure:number(env,'exposure',1),
+    horizon:attr(env,'horizon')===null?null:color(env,'horizon','#889bbb'),
+    zenith:attr(env,'zenith')===null?null:color(env,'zenith','#243348'),
+    sunIntensity:number(env,'sunIntensity',0),sunColor:color(env,'sunColor','#fff2dd'),
+    flashlight:attr(env,'flashlight')!=='false',
     spawn,chunks,assets,commands,
     assetBlob(key) { if (!promises.has(key)) promises.set(key,getAsset(assets,files,quality,key,assetCache)); return promises.get(key); },
   };

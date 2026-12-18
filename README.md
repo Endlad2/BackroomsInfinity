@@ -33,4 +33,4 @@ World слушает локально `ws://127.0.0.1:8787/world`. Для пуб
 
 В репозитории в **Settings → Pages → Build and deployment → Source** выбери **GitHub Actions**. Затем запусти **CI and GitHub Pages** из ветки `main`. Плановый адрес: [endlad2.github.io/BackroomsInfinity](https://endlad2.github.io/BackroomsInfinity/). Для iOS требуется отдельная подпись; теги и артефакты без подписи не означают, что приложение можно установить.
 
-[Правила экономики](game/core/README.md) · [Формат сохранений](game/save/README.md) · [Авторы и лицензии ассетов](docs/ASSET-CREDITS.md). Код под MIT; сторонние материалы сохраняют собственные лицензии.
+[Фото-референсы и 3D-формат](docs/level-packages.md) · [Правила экономики](game/core/README.md) · [Формат сохранений](game/save/README.md) · [Авторы и лицензии ассетов](docs/ASSET-CREDITS.md). Код под MIT; сторонние материалы сохраняют собственные лицензии.

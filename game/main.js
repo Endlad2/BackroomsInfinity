@@ -211,9 +211,9 @@ async function enter(id,locationOverride=null){
     C.enterLevel(session.state,id,locationOverride);
     const origin=locationOverride??level.spawn;
     session.actor={x:origin.x,y:origin.y,z:origin.z,vy:0,grounded:false,crouch:false};
-    session.jump=false;session.yaw=Number(level.spawn.yaw)||0;session.pitch=0;session.placed=null;
+    session.jump=false;session.yaw=0;session.pitch=0;session.placed=null;session.flashlight=level.flashlight;
     session.lastFocus=0;rebuildCollision();
-    session.yaw=spawnHeading(origin,session.collision,session.yaw);
+    session.yaw=!locationOverride&&Number.isFinite(level.spawn.yaw)?level.spawn.yaw:spawnHeading(origin,session.collision,session.yaw);
     session.play=true;document.body.classList.add('in-game');
     document.documentElement.dataset.level=String(id);
     ui.hud(session.state,hud());
